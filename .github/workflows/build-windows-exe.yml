@@ -1,0 +1,26 @@
+name: Build ACT Manager Windows EXE
+on:
+  push:
+    paths:
+      - 'wrapper/desktop/**'
+      - '.github/workflows/build-windows-exe.yml'
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies and build installer
+        working-directory: wrapper/desktop
+        run: |
+          npm install
+          npx electron-builder --win nsis --x64 --publish never
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ACT-Manager-Windows-EXE
+          path: wrapper/desktop/dist/ACT-Manager-Setup.exe
+          if-no-files-found: error
